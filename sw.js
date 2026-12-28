@@ -1,66 +1,125 @@
 
-const CACHE_NAME = 'dima-health-v1.2';
+const CACHE_NAME = 'dima-health-v2.0';
 
 const FILES = [
   './',
   './index.html',
+  './manifest.json',
   './nutrition.js',
-  './manifest.json'
+  './shopping.js',
+  './calendar.js',
+  './progress.js',
+  './measurements.js',
+  './photos.js',
+  './macros.js',
+  './foodcalculator.js',
+  './products.js',
+  './routine.js',
+  './wellbeing.js',
+  './weekly.js',
+  './comparison.js',
+  './backup.js',
+  './recipe-macros.js',
+  './food-editor.js',
+  './interface.js'
 ];
 
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install',event=>{
+
+  event.waitUntil((async()=>{
+
+    const cache = await caches.open(CACHE_NAME);
+
+    await cache.addAll(
+      FILES.map(path=>
+        new Request(path,{cache:'reload'})
+      )
+    );
+
+    await self.skipWaiting();
+
+  })());
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith('dima-health-') &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate',event=>{
+
+  event.waitUntil((async()=>{
+
+    const names = await caches.keys();
+
+    await Promise.all(
+
+      names.filter(name=>
+        name.startsWith('dima-health-') &&
+        name!==CACHE_NAME
+      ).map(name=>caches.delete(name))
+
+    );
+
+    await self.clients.claim();
+
+  })());
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch',event=>{
+
   const request = event.request;
 
-  if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+  if(request.method!=='GET')return;
 
-  event.respondWith(
-    fetch(request, {cache: 'no-cache'})
-      .then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          event.waitUntil(
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy))
+  const url = new URL(request.url);
+
+  if(url.origin!==self.location.origin)return;
+
+  if(!url.pathname.startsWith(
+    new URL(self.registration.scope).pathname
+  ))return;
+
+  event.respondWith((async()=>{
+
+    const cache = await caches.open(CACHE_NAME);
+
+    try {
+
+      const response = await fetch(
+        request,{cache:'no-store'}
+      );
+
+      if(response.ok){
+
+        try {
+
+          await cache.put(
+            request,response.clone()
           );
-        }
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request);
-        if (cached) return cached;
 
-        if (request.mode === 'navigate') {
-          const page = await caches.match('./index.html');
-          if (page) return page;
-        }
+        } catch(e){}
+      }
 
-        return new Response('Нет подключения', {
-          status: 503
-        });
-      })
-  );
+      return response;
+
+    } catch(e){
+
+      const saved = await cache.match(
+        request,{ignoreSearch:true}
+      );
+
+      if(saved)return saved;
+
+      if(request.mode==='navigate'){
+
+        const fallback = await cache.match(
+          './index.html'
+        );
+
+        if(fallback)return fallback;
+      }
+
+      return new Response(
+        'Offline',
+        {status:503}
+      );
+    }
+
+  })());
 });
