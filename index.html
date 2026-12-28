@@ -523,7 +523,136 @@ save();loadFields();render();
 loadFields();render();
 
 </script>
+<script src="nutrition.js"></script>
+<script>
+const nutritionPanel = document.createElement('div');
+nutritionPanel.className = 'card';
+nutritionPanel.innerHTML = `
+<h2>Персональное меню</h2>
+<label>Выбрать дату меню</label>
+<input type="date" id="menuDate"
+min="2027-01-02" max="2027-01-09"
+value="2027-01-02">
+<div id="plannedMeals"></div>
+<p id="plannedTotal"></p>
+`;
+$('food').insertBefore(
+nutritionPanel,
+$('food').children[1]
+);
 
+function renderMenu(){
+const selected = $('menuDate').value;
+const ids = nutrition.menu[selected] || [];
+const container = $('plannedMeals');
+container.replaceChildren();
+
+let calories = 0;
+let protein = 0;
+
+ids.forEach((id,i)=>{
+const recipe = nutrition.recipes.find(r=>r.id===id);
+if(!recipe)return;
+
+calories += recipe.kcal;
+protein += recipe.protein;
+
+const box = document.createElement('div');
+box.style.cssText =
+'background:#191c20;padding:16px;border-radius:16px;margin:12px 0';
+
+const label = document.createElement('small');
+label.textContent =
+['Завтрак','Обед','Ужин','Перекус'][i] || 'Перекус';
+
+const title = document.createElement('h2');
+title.textContent = recipe.name;
+
+const info = document.createElement('p');
+info.textContent =
+'≈ '+recipe.kcal+' ккал · Белок '+recipe.protein+' г';
+
+const details = document.createElement('details');
+const summary = document.createElement('summary');
+summary.textContent = 'Рецепт и граммовки';
+summary.style.color = '#91d4aa';
+details.append(summary);
+
+recipe.ingredients.forEach(ingredient=>{
+const p = document.createElement('p');
+p.textContent = ingredient;
+details.append(p);
+});
+
+const portion = document.createElement('select');
+[0.5,0.75,1,1.25,1.5].forEach(value=>{
+const option = document.createElement('option');
+option.value = value;
+option.textContent = value*100+'% порции';
+portion.append(option);
+});
+portion.value = '1';
+
+portion.onchange = ()=>{
+info.textContent =
+'≈ '+Math.round(recipe.kcal*Number(portion.value))+
+' ккал · Белок '+
+Math.round(recipe.protein*Number(portion.value))+' г';
+};
+
+const button = document.createElement('button');
+button.style.width = '100%';
+
+const mealId = selected+'-'+i;
+const alreadyAdded = day.food.some(f=>f.mealId===mealId);
+
+button.textContent = alreadyAdded ?
+'Убрать из дневника' : 'Я съел это';
+
+button.onclick = ()=>{
+const existing = day.food.findIndex(f=>f.mealId===mealId);
+
+if(existing>=0){
+day.food.splice(existing,1);
+}else{
+day.food.push({
+name:recipe.name,
+cal:Math.round(recipe.kcal*Number(portion.value)),
+protein:Math.round(recipe.protein*Number(portion.value)),
+mealId:mealId
+});
+}
+save();
+render();
+};
+
+box.append(label,title,info,details,portion,button);
+container.append(box);
+});
+
+$('plannedTotal').textContent =
+'Полное меню: ≈ '+calories+
+' ккал · Белок '+protein+' г';
+}
+
+const originalRender = render;
+render = function(){
+originalRender();
+renderMenu();
+const protein = day.food.reduce(
+(sum,f)=>sum+(Number(f.protein)||0),0
+);
+$('targetView').textContent =
+'Ориентир: '+data.profile.target+
+' ккал · Учтённый белок: '+protein+' г';
+};
+
+$('menuDate').onchange = renderMenu;
+if(nutrition.menu[key]){
+$('menuDate').value = key;
+}
+render();
+</script>
 </body>
 
 </html>
