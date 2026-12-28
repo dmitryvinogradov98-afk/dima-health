@@ -316,7 +316,7 @@ const $=id=>document.getElementById(id);
 
 const now=new Date();
 
-const key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+let key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 
 let data={profile:{name:'',goal:'',target:2250},weights:[],days:{}};
 
