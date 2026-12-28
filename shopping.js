@@ -164,3 +164,35 @@ render = function(){
 };
 
 render();
+
+const shoppingPage = document.createElement('section');
+
+shoppingPage.id = 'shopping';
+shoppingPage.className = 'page';
+
+const shoppingTitle = document.createElement('h1');
+shoppingTitle.textContent = 'Покупки';
+
+shoppingPage.append(shoppingTitle);
+
+document.getElementById('food')
+  .after(shoppingPage);
+
+shoppingPage.append(shoppingPanel);
+
+const shoppingNav = document.createElement('button');
+
+shoppingNav.textContent = 'Покупки';
+
+shoppingNav.onclick = function(){
+  show('shopping', this);
+};
+
+const bottomNav = document.querySelector('nav');
+
+if (bottomNav) {
+  bottomNav.insertBefore(
+    shoppingNav,
+    bottomNav.children[2]
+  );
+}
