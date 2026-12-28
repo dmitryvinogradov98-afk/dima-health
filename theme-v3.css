@@ -147,3 +147,37 @@ nav button.active {
   box-shadow:
     0 0 30px rgba(167,139,250,.15);
 }
+
+/* Персонаж на главном экране */
+
+#v3Avatar {
+  height: 230px;
+  min-height: 230px !important;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+#v3Avatar img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100% !important;
+  height: 460px !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center top;
+}
+
+/* Персонаж в полный рост */
+
+#characterPreview img {
+  height: 350px !important;
+  width: 100% !important;
+  object-fit: contain !important;
+}
+
+#avatarEvolution img {
+  object-fit: contain !important;
+}
