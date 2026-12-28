@@ -653,6 +653,86 @@ $('menuDate').value = key;
 }
 render();
 </script>
+
+<script>
+const manifest = document.createElement('link');
+manifest.rel = 'manifest';
+manifest.href = './manifest.json';
+document.head.append(manifest);
+
+const versionPanel = document.createElement('div');
+versionPanel.className = 'card';
+
+versionPanel.innerHTML = `
+<h2>Приложение</h2>
+<p>DIMA Health — версия 1.2</p>
+<p id="connectionStatus"></p>
+<p id="offlineStatus">Проверка офлайн-режима...</p>
+<button id="updateButton" style="width:100%">
+Проверить обновления
+</button>
+<p id="updateStatus"></p>
+`;
+
+document.getElementById('profile').append(versionPanel);
+
+function updateConnection(){
+  document.getElementById('connectionStatus').textContent =
+    navigator.onLine ?
+    'Подключение: онлайн' :
+    'Подключение: офлайн';
+}
+
+window.addEventListener('online', updateConnection);
+window.addEventListener('offline', updateConnection);
+
+updateConnection();
+
+let swRegistration = null;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(async registration => {
+      swRegistration = registration;
+      await navigator.serviceWorker.ready;
+      document.getElementById('offlineStatus').textContent =
+        'Service Worker активен';
+    })
+    .catch(() => {
+      document.getElementById('offlineStatus').textContent =
+        'Ошибка подключения офлайн-режима';
+    });
+} else {
+  document.getElementById('offlineStatus').textContent =
+    'Офлайн-режим не поддерживается';
+}
+
+document.getElementById('updateButton').onclick =
+async function(){
+  const status = document.getElementById('updateStatus');
+
+  if (!navigator.onLine) {
+    status.textContent = 'Нет подключения к интернету';
+    return;
+  }
+
+  status.textContent = 'Проверяем обновления...';
+
+  try {
+    if (swRegistration) {
+      await swRegistration.update();
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', Date.now());
+    window.location.replace(url.href);
+
+  } catch (error) {
+    status.textContent = 'Не удалось проверить обновления';
+  }
+};
+</script>
+
 </body>
 
 </html>
