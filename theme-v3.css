@@ -1,0 +1,149 @@
+
+:root {
+  --bg: #10111b;
+  --surface: #1c1e2b;
+  --surface-light: #282a3a;
+  --border: #36384c;
+  --green: #83e69b;
+  --purple: #a78bfa;
+  --blue: #70b9ff;
+  --gold: #f4cb69;
+  --text: #f5f5fa;
+  --muted: #9c9eb2;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      #302044 0%,
+      #171827 35%,
+      #10111b 70%
+    ) !important;
+
+  color: var(--text) !important;
+
+  font-family: -apple-system,
+    BlinkMacSystemFont, sans-serif;
+
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card,
+.dima-collapse {
+  background: linear-gradient(
+    145deg,
+    #242637,
+    #1b1d29
+  ) !important;
+
+  border: 1px solid var(--border);
+  border-radius: 20px !important;
+
+  box-shadow:
+    0 5px 20px rgba(0,0,0,.15);
+
+  margin-bottom: 12px;
+}
+
+button {
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+input,
+select,
+textarea {
+  background: #141622 !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  padding: 12px;
+  accent-color: var(--green);
+}
+
+progress {
+  height: 9px;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #36384c;
+}
+
+progress::-webkit-progress-bar {
+  background: #36384c;
+}
+
+progress::-webkit-progress-value {
+  background: linear-gradient(
+    90deg,
+    #55c978,
+    #a1f2b1
+  );
+  border-radius: 20px;
+}
+
+nav {
+  background: rgba(22,23,35,.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+}
+
+nav button {
+  background: transparent !important;
+  border: none !important;
+  color: var(--muted);
+}
+
+nav button.active {
+  color: var(--green) !important;
+}
+
+.dima-collapse > summary {
+  padding: 18px;
+}
+
+.dima-collapse > summary::after {
+  color: var(--purple);
+}
+
+.dima-primary {
+  background: linear-gradient(
+    135deg,
+    #a2f4b1,
+    #55cb79
+  ) !important;
+
+  color: #102719 !important;
+  border: none !important;
+  font-weight: 700;
+}
+
+.dima-glow {
+  box-shadow:
+    0 0 30px rgba(167,139,250,.15);
+}
