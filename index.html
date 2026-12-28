@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="theme-color" content="#141619">
+
+<title>DIMA Health</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#141619;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+
+main{max-width:600px;margin:auto;padding:24px 18px 110px}
+
+h1{font-size:30px;margin:12px 0}
+
+h2{font-size:19px}
+
+small,p{color:#a6adb5}
+
+.card{background:#22262b;border-radius:20px;padding:20px;margin:14px 0}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.number{font-size:30px;font-weight:700;margin:10px 0}
+
+.green{color:#91d4aa}
+
+button,input,select,textarea{font:inherit}
+
+input,select,textarea{width:100%;padding:13px;border:1px solid #41464d;border-radius:12px;background:#191c20;color:white;margin:8px 0}
+
+button{border:0;border-radius:12px;padding:13px;background:#91d4aa;color:#152019;font-weight:600;cursor:pointer}
+
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#202328;padding:15px 4px calc(15px + env(safe-area-inset-bottom))}
+
+nav button{background:transparent;color:#a6adb5;padding:8px;font-size:12px}
+
+nav button.active{color:#91d4aa}
+
+.task{display:flex;align-items:center;gap:12px;padding:10px 0}
+
+.task input{width:22px;height:22px;accent-color:#91d4aa}
+
+.page{display:none}
+
+.page.active{display:block}
+
+.bar{height:8px;background:#41464d;border-radius:8px;overflow:hidden}
+
+.bar div{height:100%;background:#91d4aa}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<small class="green">DIMA / PERSONAL HEALTH</small>
+
+<section id="today" class="page active">
+
+<h1>Твой день</h1>
+
+<p id="date"></p>
+
+<div class="grid">
+
+<div class="card">
+
+<small>Текущий вес</small>
+
+<div class="number" id="weightView">—</div>
+
+</div>
+
+<div class="card">
+
+<small>Целевой вес</small>
+
+<div class="number green" id="goalView">—</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Питание</h2>
+
+<div class="number" id="calView">0 ккал</div>
+
+<p id="targetView"></p>
+
+<div class="bar"><div id="calBar"></div></div>
+
+</div>
+
+<div class="card">
+
+<h2>План на сегодня</h2>
+
+<div id="tasks"></div>
+
+<p id="taskCount"></p>
+
+</div>
+
+<div class="card">
+
+<h2>Рабочая смена</h2>
+
+<select id="shift" onchange="saveDay()">
+
+<option>Выходной</option>
+
+<option>07:00–15:00</option>
+
+<option>15:00–23:00</option>
+
+<option>23:00–07:00</option>
+
+</select>
+
+</div>
+
+</section>
+
+<section id="food" class="page">
+
+<h1>Питание</h1>
+
+<div class="card">
+
+<h2>Добавить еду</h2>
+
+<input id="foodName" placeholder="Название блюда">
+
+<input id="foodCal" type="number" min="0" placeholder="Калории">
+
+<button onclick="addFood()">Добавить</button>
+
+</div>
+
+<div class="card">
+
+<h2>Напитки</h2>
+
+<button onclick="quickFood('Капучино',75)">Капучино +75</button>
+
+<button onclick="quickFood('Флэт уайт',80)">Флэт уайт +80</button>
+
+<p><button onclick="quickFood('Латте',140)">Латте +140</button></p>
+
+<small>Калорийность кофе предварительная.</small>
+
+</div>
+
+<div class="card">
+
+<h2>Сегодня съедено</h2>
+
+<div id="foodList"></div>
+
+</div>
+
+</section>
+
+<section id="activity" class="page">
+
+<h1>Активность</h1>
+
+<div class="card">
+
+<h2>Беговая дорожка</h2>
+
+<p>Минимум — 15 минут</p>
+
+<button onclick="addWalk(15)">15 мин</button>
+
+<button onclick="addWalk(35)">35 мин</button>
+
+<button onclick="addWalk(60)">60 мин</button>
+
+<div class="number green" id="walkView"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Самочувствие</h2>
+
+<label>Вздутие живота</label>
+
+<select id="bloat" onchange="saveDay()">
+
+<option>Нет</option><option>Слабое</option>
+
+<option>Умеренное</option><option>Сильное</option>
+
+</select>
+
+<label>Отёчность</label>
+
+<select id="edema" onchange="saveDay()">
+
+<option>Нет</option><option>Слабая</option>
+
+<option>Умеренная</option><option>Сильная</option>
+
+</select>
+
+<label>Сон, часов</label>
+
+<input id="sleep" type="number" min="0" max="24" onchange="saveDay()">
+
+<textarea id="notes" placeholder="Заметки" onchange="saveDay()"></textarea>
+
+</div>
+
+</section>
+
+<section id="progress" class="page">
+
+<h1>Прогресс</h1>
+
+<div class="card">
+
+<h2>Записать вес</h2>
+
+<input id="newWeight" type="number" min="1" step="0.1" placeholder="Вес, кг">
+
+<button onclick="addWeight()">Сохранить</button>
+
+</div>
+
+<div class="card">
+
+<h2>История веса</h2>
+
+<div id="weightHistory"></div>
+
+</div>
+
+</section>
+
+<section id="profile" class="page">
+
+<h1>Профиль</h1>
+
+<div class="card">
+
+<label>Имя</label>
+
+<input id="name" placeholder="Имя">
+
+<label>Целевой вес, кг</label>
+
+<input id="goal" type="number" min="1">
+
+<label>Калорийность рациона</label>
+
+<input id="target" type="number" min="1">
+
+<button onclick="saveProfile()">Сохранить профиль</button>
+
+</div>
+
+<div class="card">
+
+<h2>Резервная копия</h2>
+
+<button onclick="exportData()">Экспорт данных</button>
+
+<p>Восстановить из файла:</p>
+
+<input type="file" accept=".json" onchange="importData(this)">
+
+<small>Данные хранятся локально на устройстве.</small>
+
+</div>
+
+</section>
+
+</main>
+
+<nav>
+
+<button class="active" onclick="show('today',this)">Сегодня</button>
+
+<button onclick="show('food',this)">Еда</button>
+
+<button onclick="show('activity',this)">Активность</button>
+
+<button onclick="show('progress',this)">Прогресс</button>
+
+<button onclick="show('profile',this)">Профиль</button>
+
+</nav>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const now=new Date();
+
+const key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+
+let data={profile:{name:'',goal:'',target:2250},weights:[],days:{}};
+
+try{
+
+const saved=localStorage.getItem('dimaHealth');
+
+if(saved)data=JSON.parse(saved);
+
+}catch(e){}
+
+const freshDay=()=>({food:[],tasks:[false,false,false,false],walk:0,shift:'Выходной',bloat:'Нет',edema:'Нет',sleep:'',notes:''});
+
+let day=data.days[key]||(data.days[key]=freshDay());
+
+function save(){
+
+try{localStorage.setItem('dimaHealth',JSON.stringify(data))}
+
+catch(e){alert('Не удалось сохранить данные')}
+
+}
+
+function show(id,btn){
+
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+$(id).classList.add('active');
+
+btn.classList.add('active');
+
+window.scrollTo(0,0);
+
+}
+
+function saveDay(){
+
+['shift','bloat','edema','sleep','notes'].forEach(id=>day[id]=$(id).value);
+
+save();
+
+}
+
+function saveProfile(){
+
+data.profile={name:$('name').value,goal:Number($('goal').value)||'',target:Number($('target').value)||2250};
+
+save();render();
+
+}
+
+function quickFood(name,cal){
+
+day.food.push({name,cal});save();render();
+
+}
+
+function addFood(){
+
+const name=$('foodName').value.trim();
+
+const cal=Number($('foodCal').value);
+
+if(!name||!$('foodCal').value||cal<0)return;
+
+quickFood(name,cal);
+
+$('foodName').value='';$('foodCal').value='';
+
+}
+
+function addWalk(min){day.walk+=min;save();render()}
+
+function addWeight(){
+
+const w=Number($('newWeight').value);
+
+if(!w||w<1)return;
+
+data.weights=data.weights.filter(x=>x.date!==key);
+
+data.weights.push({date:key,weight:w});
+
+data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+
+save();render();$('newWeight').value='';
+
+}
+
+function render(){
+
+$('date').textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+
+$('goalView').textContent=data.profile.goal?data.profile.goal+' кг':'—';
+
+const last=data.weights[data.weights.length-1];
+
+$('weightView').textContent=last?last.weight+' кг':'—';
+
+const cal=day.food.reduce((s,f)=>s+f.cal,0);
+
+$('calView').textContent=cal+' ккал';
+
+$('targetView').textContent='Ориентир: '+data.profile.target+' ккал';
+
+$('calBar').style.width=Math.min(100,cal/data.profile.target*100)+'%';
+
+$('tasks').replaceChildren();
+
+['Взвеситься после сна','Поесть по плану','Прогуляться 15 минут','Отметить самочувствие'].forEach((t,i)=>{
+
+const label=document.createElement('label');
+
+label.className='task';
+
+const check=document.createElement('input');
+
+check.type='checkbox';check.checked=day.tasks[i];
+
+check.onchange=()=>{day.tasks[i]=check.checked;save();render()};
+
+label.append(check,document.createTextNode(t));
+
+$('tasks').append(label);
+
+});
+
+$('taskCount').textContent='Выполнено: '+day.tasks.filter(Boolean).length+' из 4';
+
+$('foodList').replaceChildren();
+
+day.food.forEach((f,i)=>{
+
+const p=document.createElement('p');
+
+p.textContent=f.name+' — '+f.cal+' ккал ';
+
+const b=document.createElement('button');
+
+b.textContent='×';b.onclick=()=>{day.food.splice(i,1);save();render()};
+
+p.append(b);$('foodList').append(p);
+
+});
+
+$('walkView').textContent=day.walk+' мин сегодня';
+
+$('weightHistory').replaceChildren();
+
+[...data.weights].reverse().forEach(w=>{
+
+const p=document.createElement('p');
+
+p.textContent=w.date+' — '+w.weight+' кг';
+
+$('weightHistory').append(p);
+
+});
+
+}
+
+function loadFields(){
+
+['shift','bloat','edema','sleep','notes'].forEach(id=>$(id).value=day[id]);
+
+['name','goal','target'].forEach(id=>$(id).value=data.profile[id]);
+
+}
+
+function exportData(){
+
+const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement('a');
+
+a.href=url;a.download='dima-health-backup.json';a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+}
+
+async function importData(input){
+
+try{
+
+const d=JSON.parse(await input.files[0].text());
+
+if(!d.profile||!Array.isArray(d.weights)||!d.days)throw Error();
+
+if(!confirm('Заменить текущие данные резервной копией?'))return;
+
+data=d;day=data.days[key]||(data.days[key]=freshDay());
+
+save();loadFields();render();
+
+}catch(e){alert('Некорректный файл резервной копии')}
+
+}
+
+loadFields();render();
+
+</script>
+
+</body>
+
+</html>
