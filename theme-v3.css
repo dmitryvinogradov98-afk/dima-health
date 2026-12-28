@@ -181,3 +181,22 @@ nav button.active {
 #avatarEvolution img {
   object-fit: contain !important;
 }
+
+#dashboardV3 #v3Avatar {
+  position: relative !important;
+  height: 220px !important;
+  min-height: 220px !important;
+  overflow: hidden !important;
+}
+
+#dashboardV3 #v3Avatar img {
+  position: absolute !important;
+  top: 0 !important;
+  left: 50% !important;
+  width: 200% !important;
+  max-width: none !important;
+  height: auto !important;
+  transform: translateX(-50%) !important;
+  object-fit: unset !important;
+  filter: none !important;
+}
